@@ -244,7 +244,7 @@ export class Parser {
 		}
 
 		const decorations = decorator.decorate(editor, messageList);
-		const diags = diagnostics.diagnose(editor, messageList, errors, templateMessageList);
+		const diags = diagnostics.diagnose(editor, messageList, errors, templateMessageList, requiresMetadataForKeys(l10nYamlPath, l10nOptions));
 		return { messageList, decorations, diagnostics: diags };
 	}
 }
@@ -282,6 +282,20 @@ function matchCurlyBrackets(v: StringLiteral, l10nOptions?: L10nYaml): MatchRecu
 		values.push(...newLocal.map(l => subLiteral.convertMatch(l)));
 	}
 	return values;
+}
+
+/**
+ * Whether every message needs an `@key` metadata entry.
+ *
+ * `flutter gen-l10n` only requires metadata when `required-resource-attributes`
+ * is set to true in `l10n.yaml` (it is false by default). Without an
+ * `l10n.yaml`, metadata stays required, as before.
+ */
+export function requiresMetadataForKeys(l10nYamlPath: string | undefined, l10nOptions: L10nYaml | null | undefined): boolean {
+	if (l10nYamlPath === undefined) {
+		return true;
+	}
+	return l10nOptions?.['required-resource-attributes'] === true;
 }
 
 function parseYaml(uri: string): L10nYaml | undefined {

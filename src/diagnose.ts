@@ -35,7 +35,11 @@ export class Diagnostics {
 		context?.subscriptions.push(this.diagnostics);
 	}
 
-	diagnose(editor: vscode.TextEditor, messageList: MessageList, errors: Literal[], templateMessageList: MessageList | undefined): vscode.Diagnostic[] {
+	/**
+	 * @param requireMetadataForKeys Whether every message must have an `@key`
+	 * metadata entry. When false, `missing_metadata_for_key` is not reported.
+	 */
+	diagnose(editor: vscode.TextEditor, messageList: MessageList, errors: Literal[], templateMessageList: MessageList | undefined, requireMetadataForKeys: boolean = true): vscode.Diagnostic[] {
 		const suppressedWarnings: 'all' | DiagnosticCode[] = vscode.workspace.getConfiguration('arb-editor').get('suppressedWarnings') || [];
 		if (suppressedWarnings === 'all') {
 			this.diagnostics.set(editor.document.uri, []);
@@ -49,7 +53,7 @@ export class Diagnostics {
 		}
 
 		/// Validate messages, checking if
-		/// * The message has metadata defined,
+		/// * The message has metadata defined (if required),
 		/// * The key is a valid string,
 		/// * The ICU syntax is valid,
 		/// * The message has all its placeholders defined in the metadata,
@@ -108,7 +112,7 @@ export class Diagnostics {
 					DiagnosticCode.invalidKey,
 				);
 			} else {
-				if (metadata === null) {
+				if (metadata === null && requireMetadataForKeys) {
 					showErrorAt(key.start,
 						key.end,
 						`The message with key "${key.value}" does not have metadata defined.`,

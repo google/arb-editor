@@ -18,7 +18,7 @@ import { TextEncoder } from 'util';
 // as well as import your extension to test it
 import * as vscode from 'vscode';
 import { placeholderDecoration, selectDecoration, pluralDecoration, Decorator } from '../../decorate';
-import { CombinedMessage, Key, Literal, MessageList, Parser, getUnescapedRegions } from '../../messageParser';
+import { CombinedMessage, Key, Literal, MessageList, Parser, getUnescapedRegions, requiresMetadataForKeys } from '../../messageParser';
 import { DiagnosticCode, Diagnostics } from '../../diagnose';
 import { L10nYaml } from '../../extension';
 
@@ -191,6 +191,44 @@ suite('Extension Test Suite', async () => {
 			await updateConfiguration(null);
 			const contentWithAnnotations = await buildContentWithAnnotations(`${testDir}/testarb_2.arb`);
 			await compareGolden(contentWithAnnotations, `${testDir}/testarb_2.annotated`);
+		});
+	});
+
+	suite('required-resource-attributes', async () => {
+		async function missingMetadataKeys(testDir: string): Promise<string[]> {
+			await updateConfiguration(null);
+			const editor = await getEditor(`${testDir}/testarb.arb`);
+			const { diagnostics } = new Parser().parseAndDecorate({
+				editor,
+				decorator: new Decorator(),
+				diagnostics: new Diagnostics(),
+			});
+			return diagnostics
+				.filter((d) => d.code === DiagnosticCode.missingMetadataForKey)
+				.map((d) => editor.document.getText(d.range));
+		}
+
+		test("Report missing metadata when required-resource-attributes=true.", async () => {
+			const keys = await missingMetadataKeys('l10nYaml/required-resource-attributes-true/_l10n');
+			assert.deepEqual(keys, ['hello']);
+		});
+
+		test("Don't report missing metadata when required-resource-attributes=false.", async () => {
+			const keys = await missingMetadataKeys('l10nYaml/required-resource-attributes-false/_l10n');
+			assert.deepEqual(keys, []);
+		});
+
+		test("Don't report missing metadata when required-resource-attributes is not set.", async () => {
+			const keys = await missingMetadataKeys('l10nYaml/required-resource-attributes-undefined/_l10n');
+			assert.deepEqual(keys, []);
+		});
+
+		test("Metadata stays required without an l10n.yaml.", async () => {
+			assert.equal(requiresMetadataForKeys(undefined, undefined), true);
+			assert.equal(requiresMetadataForKeys('l10n.yaml', null), false);
+			assert.equal(requiresMetadataForKeys('l10n.yaml', {}), false);
+			assert.equal(requiresMetadataForKeys('l10n.yaml', { 'required-resource-attributes': false }), false);
+			assert.equal(requiresMetadataForKeys('l10n.yaml', { 'required-resource-attributes': true }), true);
 		});
 	});
 
