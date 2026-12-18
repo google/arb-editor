@@ -56,6 +56,13 @@ arb-dir: path/to
 template-arb-file: template.arb
 ```
 
+When a project has a `l10n.yaml`, the `missing_metadata_for_key` warning (a message
+without an `@key` metadata entry) is only shown if it sets, like `flutter gen-l10n`:
+```yaml
+required-resource-attributes: true
+```
+Without a `l10n.yaml`, the warning is always shown.
+
 You can suppress specific diagnostics warnings by adding into `settings.json`:
 ```json
 "arb-editor.suppressedWarnings": string | string[]

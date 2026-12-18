@@ -1,0 +1,10 @@
+{
+    "@@locale": "en",
+    "hello": "Hello",
+    "greeting": "Hi {name}",
+    "@greeting": {
+        "placeholders": {
+            "name": {}
+        }
+    }
+}
