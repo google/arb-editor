@@ -120,7 +120,7 @@
     "@types/glob": "^9.0.0",
     "@types/mocha": "^10.0.10",
     "@types/node": "^26.6.11",
-    "@types/vscode": "^1.146.0",
+    "@types/vscode": "^1.150.0",
     "@typescript-eslint/eslint-plugin": "^8.75.0",
     "@typescript-eslint/parser": "^8.75.0",
     "@vscode/test-electron": "^3.1.0",
