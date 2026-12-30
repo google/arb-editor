@@ -53,6 +53,7 @@ export class Parser {
 					indentationCharacter = document.substring(offset - 1, offset);
 					const isMetadata = property.startsWith('@');
 					if (isMetadata) {
+						messageKey = null;
 						const isGlobalMetadata = property.startsWith('@@');
 						if (isGlobalMetadata) {
 							if (property === '@@x-template') {
