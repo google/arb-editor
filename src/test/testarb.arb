@@ -12,6 +12,7 @@
             "firstName": {}
         }
     },
+    "@@x-comment": "Greeting shown on the home screen",
     "escaped": "Your pa'{'ssword",
     "unescaped": "Your pa'ssword",
     "singlequote": "Your pa''ssword",

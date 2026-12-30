@@ -17,6 +17,7 @@
              ^^^^^^^^^[decoration]placeholder
         }
     },
+    "@@x-comment": "Greeting shown on the home screen",
     "escaped": "Your pa'{'ssword",
                 ^^^^^^^^^^^^^^^^[Error]:"Error: Unbalanced left delimiter found in string at position 8"
     "unescaped": "Your pa'ssword",
