@@ -85,6 +85,21 @@ suite('Extension Test Suite', async () => {
 		assert.equal(messages.metadataEntries.length, 5);
 	});
 
+	test("Simple ICU arguments do not require an other branch", async () => {
+		await updateConfiguration(null);
+		const content = `{
+			"booking": "{guests, plural, one{# guest} other{# guests}} on {day, date, short} at {hour, time}",
+			"@booking": {"placeholders": {"guests": {}, "day": {}, "hour": {}}},
+			"numbers": "{n, number, #,##0.00} {n, spellout} {n, ordinal} {n, duration}",
+			"@numbers": {"placeholders": {"n": {}}}
+		}`;
+		const document = await vscode.workspace.openTextDocument({ content });
+		const editor = await vscode.window.showTextDocument(document);
+		const [messages, errors] = new Parser().parse(content);
+		const diagnostics = new Diagnostics().diagnose(editor, messages, errors, undefined);
+		assert.deepEqual(diagnostics.map(d => d.code), []);
+	});
+
 	test("Test quickfix for missing Metadata", async () => {
 		await updateConfiguration(null);
 		await testFixAgainstGolden('quickfix.arb', getFirstKey, 'quickfix.golden');

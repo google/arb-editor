@@ -21,6 +21,8 @@ import path = require('path');
 import YAML = require('yaml');
 import fs = require('fs');
 
+const simpleArgumentTypes = new Set(['number', 'date', 'time', 'spellout', 'ordinal', 'duration']);
+
 export class Parser {
 
 	parse(document: string, l10nOptions?: L10nYaml): [MessageList, Literal[]] {
@@ -125,7 +127,7 @@ export class Parser {
 				const isString = part.name === 'outside';
 				if (isSubmessage || isString) {
 					if (isSubmessage && part.parsed.includes(',')) {
-						submessages.push(parseComplexMessage(part));
+						submessages.push(parseArgument(part));
 					} else {
 						submessages.push(parseMessage(part, globalOffset + part.rawStart + 1, isSubmessage));
 					}
@@ -138,15 +140,21 @@ export class Parser {
 				return submessages[0];
 			}
 
-			/**
-			* Decorate ICU Message of type `select`, `plural`, or `gender`
-			*/
-			function parseComplexMessage(part: MatchRecursiveValueNameMatchStringLiteral): ComplexMessage {
+			function parseArgument(part: MatchRecursiveValueNameMatchStringLiteral): Placeholder | ComplexMessage {
+				const [name, type] = part.parsed.split(',', 2);
+				// A simple ICU argument such as {day, date, short} has a single placeholder and an optional style.
+				if (simpleArgumentTypes.has(type.trim())) {
+					const value = name.trim();
+					const start = name.indexOf(value);
+					const offset = globalOffset + part.rawStart + 1;
+					return new Placeholder(value, offset + part.positions[start], offset + part.positions[start + value.length]);
+				}
+
 				const submessages = new Map<Literal, Message>();
-				const firstComma = part.parsed.indexOf(',');
+				const firstComma = name.length;
 
 				const argument = new Literal(
-					part.parsed.substring(0, firstComma),
+					name,
 					globalOffset + part.rawStart + 1,
 					globalOffset + part.rawStart + part.positions[firstComma] + 1
 				);
